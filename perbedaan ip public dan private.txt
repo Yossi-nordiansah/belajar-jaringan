@@ -1,0 +1,58 @@
+Pertanyaan bagus! Sebagai AI, saya tidak menebak-nebak. Ada aturan internasional yang sangat baku untuk membedakan mana IP yang boleh digunakan di internet publik dan mana yang hanya boleh digunakan di jaringan lokal.
+
+Aturan ini ditetapkan oleh **IANA** (Internet Assigned Numbers Authority) dalam dokumen yang disebut **RFC 1918**.
+
+Berikut adalah cara membedakannya:
+
+### 1. Daftar Rentang IP Private (Lokal)
+
+Jika sebuah IP berada dalam rentang di bawah ini, berarti itu adalah **IP Private**. IP ini "gratis" digunakan oleh siapa saja di dalam jaringan lokal (rumah, kantor, sekolah), tetapi **tidak bisa diakses langsung dari internet**.
+
+| Kelas       | Rentang IP Private 		   | Penggunaan Umum                                   |
+| --- 	      | ---    				   | ---                                               |
+| **Kelas A** | `10.0.0.0` s/d `10.255.255.255`    | Jaringan skala besar (Perusahaan, ISP/CGNAT).     |
+| **Kelas B** | `172.16.0.0` s/d `172.31.255.255`  | Jaringan skala menengah.                          |
+| **Kelas C** | `192.168.0.0` s/d `192.168.255.255`| Jaringan skala kecil (Home Router/MikroTik kamu). |
+
+### 2. Rentang Khusus CGNAT
+
+Ada satu rentang lagi yang sering mengecoh, yaitu IP yang digunakan ISP untuk CGNAT (seperti yang kita bahas tadi). Berdasarkan **RFC 6598**, rentangnya adalah:
+
+* **`100.64.0.0` s/d `100.127.255.255**`
+Ini juga termasuk IP Private, tapi khusus untuk infrastruktur penyedia internet.
+
+### 3. Apa itu IP Public?
+
+**IP Public** adalah semua IP yang **TIDAK** termasuk dalam rentang private di atas (dan beberapa rentang khusus lainnya seperti Loopback `127.0.0.1`).
+
+Contoh IP Public:
+
+* `8.8.8.8` (Google DNS)
+* `1.1.1.1` (Cloudflare)
+* `72.14.216.48` (Titik Hop 5 di traceroute kamu tadi)
+
+---
+
+### Cara Gampang Membedakannya (Rumus Cepat)
+
+Kalau kamu malas menghafal tabel, gunakan logika "Satpam" ini:
+
+1. **Awalan 10:** Pasti Lokal/ISP.
+2. **Awalan 192.168:** Pasti Lokal (Rumah).
+3. **Awalan 172 (tapi angka keduanya 16 sampai 31):** Pasti Lokal.
+4. **Selain itu?** Kemungkinan besar itu adalah IP Public yang unik di seluruh dunia.
+
+### Kenapa Harus Dibedakan?
+
+Ibaratnya begini:
+
+* **IP Private** itu seperti **"Nomor Meja"** di dalam sebuah restoran. Di setiap restoran, pasti ada "Meja Nomor 1". Kamu tidak bisa mengirim surat dari luar kota ke "Meja Nomor 1" karena kantor pos akan bingung, "Meja Nomor 1 di restoran yang mana?".
+* **IP Public** itu seperti **"Alamat Jalan"** yang terdaftar di Google Maps. Seluruh dunia tahu alamat itu hanya ada satu, sehingga surat pasti sampai.
+
+### Tips buat Kamu (MikroTik User):
+
+Jika kamu ingin tahu IP Public kamu saat ini tanpa buka website, kamu bisa cek di menu **IP > Cloud** di Winbox. Di sana akan tertulis **Public Address**. Jika angka itu berbeda dengan angka yang ada di **IP > Address** (interface WAN), berarti kamu dipastikan berada di balik CGNAT/Double NAT.
+
+Dari hasil traceroute kamu tadi, kamu melihat IP `10.45.0.1` di Hop 2. Sekarang kamu sudah tahu kan kenapa saya langsung bilang itu IP Private? Karena dia masuk dalam keluarga **Kelas A (awalan 10)**.
+
+Apakah di kantor atau tempat kerjamu juga menggunakan segmen IP yang berbeda dengan di rumah?

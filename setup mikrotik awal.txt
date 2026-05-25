@@ -1,0 +1,350 @@
+Untuk topologi seperti ini:
+
+Internet/ISP
+     ↓
+Modem/Router ISP
+     ↓
+MikroTik
+     ↓
+Switch
+ ├── AP 1
+ ├── AP 2
+ ├── AP 3
+ ├── AP 4
+ └── AP 5
+
+Maka MikroTik akan menjadi:
+
+pusat routing
+pembagi internet
+DHCP server
+firewall
+pengatur jaringan utama
+
+Jadi saat pertama membeli MikroTik, ada beberapa setting dasar yang hampir selalu dilakukan.
+
+Gambaran Besar Tahapan Setup
+
+Urutan umumnya:
+
+Reset & akses MikroTik
+Rename interface
+Set WAN (internet)
+Set LAN
+DHCP Server
+NAT internet
+DNS
+Firewall dasar
+Bridge/switching
+Testing
+Optional:
+VLAN
+Hotspot
+Queue
+CAPsMAN
+Monitoring
+1. Reset Konfigurasi Awal
+
+Biasanya MikroTik baru sudah ada default config.
+
+Kalau ingin mulai bersih:
+
+/system reset-configuration no-defaults=yes
+
+Atau lewat Winbox:
+
+System
+Reset Configuration
+Kenapa?
+
+Karena default config kadang:
+
+membingungkan
+ada firewall bawaan
+ada DHCP default
+ada bridge otomatis
+
+Untuk belajar/topologi produksi, sering lebih enak mulai dari kosong.
+
+2. Hubungkan ke MikroTik
+
+Biasanya:
+
+PC → ether2 MikroTik
+
+Gunakan:
+
+Winbox
+MAC Address login
+3. Rename Interface (PENTING)
+
+Default:
+
+ether1
+ether2
+ether3
+
+Lebih baik diganti:
+
+ether1 = WAN
+ether2 = LAN
+Kenapa penting?
+
+Supaya tidak bingung saat rule sudah banyak.
+
+Contoh
+/interface ethernet
+set ether1 name=WAN
+set ether2 name=LAN
+4. Tentukan Port WAN (Internet)
+
+Biasanya:
+
+ether1 → modem/router ISP
+Ada 3 kemungkinan ISP
+A. DHCP dari ISP (paling umum)
+/ip dhcp-client
+add interface=WAN
+
+MikroTik akan otomatis dapat:
+
+IP
+gateway
+DNS
+B. PPPoE
+
+Jika ISP memberi:
+
+username
+password
+/interface pppoe-client
+add interface=WAN user=xxxx password=xxxx
+C. Static IP
+
+Jika ISP memberi:
+
+IP
+subnet
+gateway
+/ip address
+add address=192.168.1.2/24 interface=WAN
+
+/ip route
+add gateway=192.168.1.1
+5. Buat Bridge LAN
+
+Karena:
+
+switch
+AP
+LAN
+
+akan berada dalam 1 jaringan.
+
+Analogi
+
+Bridge itu seperti:
+
+“Menggabungkan banyak port menjadi satu ruangan.”
+
+Contoh
+/interface bridge
+add name=bridge-LAN
+
+Masukkan port LAN:
+
+/interface bridge port
+add bridge=bridge-LAN interface=LAN
+add bridge=bridge-LAN interface=ether3
+add bridge=bridge-LAN interface=ether4
+Kenapa pakai bridge?
+
+Supaya:
+
+semua AP satu subnet
+DHCP menyebar
+komunikasi lancar
+6. Beri IP untuk LAN
+
+Contoh:
+
+/ip address
+add address=192.168.10.1/24 interface=bridge-LAN
+
+Ini akan jadi:
+
+gateway client
+IP router lokal
+7. Buat DHCP Server
+
+Agar client otomatis dapat:
+
+IP
+gateway
+DNS
+Buat pool IP
+/ip pool
+add name=pool-lan ranges=192.168.10.10-192.168.10.250
+DHCP Server
+/ip dhcp-server
+add name=dhcp-lan interface=bridge-LAN address-pool=pool-lan
+DHCP Network
+/ip dhcp-server network
+add address=192.168.10.0/24 gateway=192.168.10.1 dns-server=8.8.8.8
+8. NAT (Internet Sharing)
+
+INI YANG PALING PENTING.
+
+Tanpa NAT:
+
+client dapat IP
+tapi tidak bisa internet
+Rule NAT
+/ip firewall nat
+add chain=srcnat out-interface=WAN action=masquerade
+Analogi
+
+MikroTik menjadi:
+
+“Penerjemah semua perangkat LAN menjadi 1 IP internet.”
+
+9. DNS MikroTik
+
+Supaya client bisa resolve domain.
+
+Contoh
+/ip dns
+set servers=8.8.8.8,1.1.1.1 allow-remote-requests=yes
+Kenapa allow-remote-requests?
+
+Agar MikroTik menjadi DNS server untuk client.
+
+10. Firewall Dasar (WAJIB)
+
+Minimal:
+
+lindungi router
+blokir akses dari internet
+Contoh Dasar
+Accept established
+/ip firewall filter
+add chain=input connection-state=established,related action=accept
+Drop invalid
+/ip firewall filter
+add chain=input connection-state=invalid action=drop
+Izinkan LAN akses router
+/ip firewall filter
+add chain=input src-address=192.168.10.0/24 action=accept
+Drop akses dari WAN
+/ip firewall filter
+add chain=input in-interface=WAN action=drop
+Kenapa penting?
+
+Tanpa firewall:
+
+Winbox bisa diakses dari internet
+rawan brute force
+rawan scan
+11. Set AP Menjadi Access Point Mode
+
+Karena routing sudah di MikroTik.
+
+Maka AP cukup:
+
+bridge mode
+AP mode
+DHCP OFF
+Kenapa DHCP AP dimatikan?
+
+Karena DHCP hanya boleh:
+✅ dari MikroTik
+
+Kalau banyak DHCP:
+
+IP bentrok
+client kacau
+12. Testing
+
+Checklist:
+
+✅ MikroTik dapat internet
+✅ Client dapat IP
+✅ Client bisa ping gateway
+✅ Client bisa internet
+✅ DNS jalan
+✅ Semua AP bekerja
+
+Struktur IP yang Direkomendasikan
+Device	IP
+MikroTik	192.168.10.1
+AP1	192.168.10.2
+AP2	192.168.10.3
+AP3	192.168.10.4
+AP4	192.168.10.5
+AP5	192.168.10.6
+Setting Tambahan yang Sangat Disarankan
+Ganti Password Admin
+/user set admin password=PASSWORDKUAT
+Disable Service Tidak Dipakai
+/ip service disable telnet
+/ip service disable ftp
+/ip service disable www
+Batasi Winbox hanya LAN
+/ip service set winbox address=192.168.10.0/24
+Backup Config
+/system backup save name=backup-awal
+Update RouterOS
+
+Gunakan versi stabil terbaru.
+
+Jika Banyak AP, Sebaiknya
+Gunakan:
+SSID sama
+Password sama
+Channel berbeda
+
+Contoh:
+
+AP1 → channel 1
+AP2 → channel 6
+AP3 → channel 11
+Kedepannya Bisa Ditambah
+VLAN
+
+Pisahkan:
+
+guest
+kantor
+CCTV
+CAPsMAN
+
+Centralized management AP MikroTik.
+
+Queue
+
+Pembatas bandwidth.
+
+Hotspot
+
+Login WiFi.
+
+Failover / Load Balance
+
+2 ISP.
+
+Setting Minimum Agar Langsung Jalan
+
+Kalau diringkas, inti paling minimum:
+
+1. WAN internet
+2. Bridge LAN
+3. IP LAN
+4. DHCP Server
+5. NAT masquerade
+6. DNS
+7. Firewall dasar
+
+Kalau 7 ini sudah benar:
+✅ jaringan sudah usable
+✅ semua AP bisa internet
+✅ client bisa connect normal

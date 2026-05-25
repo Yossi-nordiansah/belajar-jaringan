@@ -1,0 +1,99 @@
+🔢 URUTAN & NAMA ALAT
+1️⃣ Panel / Modul Fiber (ODF mini / splitter board) – kiri atas
+
+➡️ Fungsi:
+Tempat terminasi & distribusi kabel fiber optik.
+Biasanya berisi:
+
+adaptor SC/UPC
+
+kadang splitter pasif
+
+📌 Ini titik awal jalur fiber.
+
+2️⃣ Fiber Optic Transceiver / Media Fiber Board (kotak hitam tengah atas kiri)
+
+➡️ Fungsi:
+Mengubah sinyal:
+fiber optik ↔ fiber optik atau buffer distribusi
+Biasanya untuk:
+
+memperkuat / membagi jalur optik
+
+3️⃣ Board distribusi fiber (putih dengan banyak port – tengah atas)
+
+➡️ Fungsi:
+Sebagai:
+
+splitter optik
+
+pembagi koneksi fiber ke beberapa jalur
+
+📌 Dari sini fiber dibagi ke beberapa perangkat.
+
+4️⃣ Media Converter Fiber to Ethernet (kotak hitam kanan atas)
+
+➡️ Fungsi:
+Mengubah sinyal:
+Fiber optik → kabel LAN (RJ45 / Ethernet)
+
+📌 Ini jembatan antara:
+🌐 jaringan fiber
+🖧 jaringan kabel biasa
+
+5️⃣ Router / Access Point WiFi (abu-abu dengan antena – tengah)
+
+➡️ Fungsi:
+
+routing
+
+membagi internet
+
+menyediakan WiFi
+
+📌 Dari media converter → masuk ke router → dibagikan ke user
+
+6️⃣ Alat ukur fiber (kotak putih kecil dengan angka merah – kanan)
+
+➡️ Fungsi:
+Optical Power Meter / Optical Receiver
+Untuk:
+
+cek kekuatan sinyal fiber (dBm)
+
+troubleshooting jaringan fiber
+
+7️⃣ ONU / ONT (kotak putih berlubang – kanan bawah)
+
+➡️ Fungsi:
+Mengubah:
+fiber optik → jaringan rumah (LAN/WiFi)
+Biasanya alat dari ISP (Indihome, Biznet, dll)
+
+📌 Ini versi “resmi ISP” dari media converter + router
+
+8️⃣ Router WiFi tambahan (kiri bawah & tengah bawah)
+
+➡️ Fungsi:
+
+memperluas jaringan
+
+simulasi client
+
+uji koneksi
+
+Biasanya untuk:
+
+lab jaringan
+
+simulasi topologi
+
+9️⃣ Media Converter kecil (kotak abu di kiri bawah)
+
+➡️ Fungsi:
+Fiber ↔ LAN
+Untuk uji:
+
+apakah sinyal fiber hidup
+
+apakah jalur LAN jalan

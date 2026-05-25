@@ -1,0 +1,66 @@
+Studi Kasus: Jaringan Kampus Terintegrasi
+
+Sebuah kampus baru ingin membangun infrastruktur jaringan lokal (LAN) menggunakan satu blok IP Address utama: 172.16.10.0/24.
+
+Kampus tersebut memiliki 4 area utama dengan kebutuhan jumlah host (pengguna) yang berbeda-beda:
+
+
+
+Gedung Rektorat: Membutuhkan 25 host (untuk staf administrasi).
+
+Laboratorium Komputer: Membutuhkan 110 host (untuk mahasiswa praktik).
+
+Perpustakaan: Membutuhkan 55 host (untuk pengunjung dan pencarian katalog).
+
+Ruang Server: Membutuhkan 10 host (untuk server internal).
+
+Tugas Anda:
+
+Buatlah tabel subnetting VLSM yang mencakup:
+
+
+
+Nama Subnet (Urutkan dari yang terbesar).
+
+Prefix (CIDR) yang paling efisien.
+
+Network Address.
+
+Subnet Mask (Desimal).
+
+Range IP Host (IP pertama sampai IP terakhir).
+
+Broadcast Address.
+
+jawaban:
+
+Nama Subnet = Laboratorium Komputer (110 host)
+Prefix (CIDR) = /25
+NA = 172.16.10.0
+Subnet Mask = 255.255.255.128
+BA = 172.16.10.127
+Range IP Host = 172.16.10.1 - 172.16.10.126
+
+Nama Subnet = Perpustakaan (55 host) 
+Prefix (CIDR) = /26
+NA = 172.16.10.128
+Subnet Mask = 255.255.255.192
+BA = 172.16.10.191
+Range IP Host = 172.16.10.129 - 172.16.10.190
+
+Nama Subnet = Gedung Rektorat (25 host) 
+Prefix (CIDR) = /27
+NA = 172.16.10.192
+Subnet Mask = 255.255.255.224
+BA = 172.16.10.223
+Range IP Host = 172.16.10.193 - 172.16.10.222
+
+Nama Subnet = Ruang Server (10 host) 
+Prefix (CIDR) = /28
+NA = 172.16.10.224
+Subnet Mask = 255.255.255.240
+BA = 172.16.10.239
+Range IP Host = 172.16.10.225 - 172.16.10.238 
+
+cara menentukan subnet mask 
+/25: Bit terakhir bernilai 128./26: $128 + 64 =$ 192./27: $128 + 64 + 32 =$ 224./28: $128 + 64 + 32 + 16 =$ 240.
